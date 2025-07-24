@@ -62,25 +62,6 @@ npm run build:web
 ```
 This creates an optimized production build for web deployment.
 
-## Docker Deployment
-
-### Building the Docker Image
-```bash
-docker build -t task-manager-app .
-```
-
-### Running the Docker Container
-```bash
-docker run -p 8081:8081 task-manager-app
-```
-
-The application will be available at `http://localhost:8081`
-
-### Docker Compose (Optional)
-```bash
-docker-compose up
-```
-
 ## Project Structure
 
 ```
