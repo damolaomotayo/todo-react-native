@@ -6,6 +6,7 @@ import {
   SafeAreaView,
   FlatList,
   Alert,
+  DeviceEventEmitter,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
@@ -29,12 +30,23 @@ export default function TodoScreen() {
     saveTodos(todos);
   }, [todos]);
 
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener('refreshTodos', () => {
+      loadTodos(); // your custom function to reload from storage
+    });
+
+    return () => subscription.remove();
+  }, []);
+
   const loadTodos = async () => {
     try {
       const storedTodos = await AsyncStorage.getItem(STORAGE_KEY);
       if (storedTodos) {
         const parsedTodos = JSON.parse(storedTodos);
         setTodos(parsedTodos);
+      } else {
+        // No todos found — reset to empty array
+        setTodos([]);
       }
     } catch (error) {
       console.error('Error loading todos:', error);
@@ -60,32 +72,28 @@ export default function TodoScreen() {
       completed: false,
       createdAt: new Date().toISOString(),
     };
-    setTodos(prevTodos => [newTodo, ...prevTodos]);
+    setTodos((prevTodos) => [newTodo, ...prevTodos]);
   };
 
   const toggleTodo = (id: string) => {
-    setTodos(prevTodos =>
-      prevTodos.map(todo =>
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
         todo.id === id ? { ...todo, completed: !todo.completed } : todo
       )
     );
   };
 
   const deleteTodo = (id: string) => {
-    Alert.alert(
-      'Delete Task',
-      'Are you sure you want to delete this task?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            setTodos(prevTodos => prevTodos.filter(todo => todo.id !== id));
-          },
+    Alert.alert('Delete Task', 'Are you sure you want to delete this task?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () => {
+          setTodos((prevTodos) => prevTodos.filter((todo) => todo.id !== id));
         },
-      ]
-    );
+      },
+    ]);
   };
 
   // Sort todos: incomplete first, then completed
@@ -96,7 +104,7 @@ export default function TodoScreen() {
     return a.completed ? 1 : -1;
   });
 
-  const completedCount = todos.filter(todo => todo.completed).length;
+  const completedCount = todos.filter((todo) => todo.completed).length;
   const totalCount = todos.length;
 
   if (loading) {
@@ -112,7 +120,7 @@ export default function TodoScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
-      
+
       <View style={styles.header}>
         <Text style={styles.title}>My Tasks</Text>
         <TodoStats completed={completedCount} total={totalCount} />
@@ -127,11 +135,7 @@ export default function TodoScreen() {
           data={sortedTodos}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
-            <TodoItem
-              todo={item}
-              onToggle={toggleTodo}
-              onDelete={deleteTodo}
-            />
+            <TodoItem todo={item} onToggle={toggleTodo} onDelete={deleteTodo} />
           )}
           contentContainerStyle={styles.listContainer}
           showsVerticalScrollIndicator={false}

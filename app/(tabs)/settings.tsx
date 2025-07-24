@@ -10,6 +10,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import { Trash2, Info, Smartphone } from 'lucide-react-native';
+import { DeviceEventEmitter } from 'react-native';
 
 export default function SettingsScreen() {
   const clearAllData = () => {
@@ -24,6 +25,7 @@ export default function SettingsScreen() {
           onPress: async () => {
             try {
               await AsyncStorage.removeItem('@todos');
+              DeviceEventEmitter.emit('refreshTodos'); // Notify any listener
               Alert.alert('Success', 'All tasks have been cleared');
             } catch (error) {
               Alert.alert('Error', 'Failed to clear tasks');
@@ -45,7 +47,7 @@ export default function SettingsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
-      
+
       <View style={styles.header}>
         <Text style={styles.title}>Settings</Text>
         <Text style={styles.subtitle}>Manage your app preferences</Text>
@@ -54,7 +56,7 @@ export default function SettingsScreen() {
       <View style={styles.content}>
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Data Management</Text>
-          
+
           <TouchableOpacity style={styles.settingItem} onPress={clearAllData}>
             <View style={styles.settingIcon}>
               <Trash2 size={20} color="#EF4444" />
@@ -70,7 +72,7 @@ export default function SettingsScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Information</Text>
-          
+
           <TouchableOpacity style={styles.settingItem} onPress={showAppInfo}>
             <View style={styles.settingIcon}>
               <Info size={20} color="#3B82F6" />
